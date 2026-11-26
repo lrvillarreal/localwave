@@ -4,3 +4,5 @@ dist/
 .env*
 !.env.example
 coverage/
+# Local browser audit tooling, synthetic audio, screenshots and traces.
+data/audit/

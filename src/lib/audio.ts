@@ -18,14 +18,13 @@ export function durationFromAudio(blob: Blob): Promise<number> {
     return new Promise((resolve, reject) => {
         const a = new Audio();
         const url = URL.createObjectURL(blob);
-        let timer: ReturnType<typeof setTimeout>;
         const done = (error?: Error) => { clearTimeout(timer); const duration = a.duration; a.onloadedmetadata = null; a.onerror = null; a.removeAttribute('src'); a.load(); URL.revokeObjectURL(url); if (error || !Number.isFinite(duration) || duration <= 0)
             reject(error ?? new Error('Invalid audio duration.'));
         else
             resolve(duration); };
         a.onloadedmetadata = () => done();
         a.onerror = () => done(new Error('This audio file cannot be decoded.'));
-        timer = setTimeout(() => done(new Error('Audio inspection timed out.')), 15000);
+        const timer = setTimeout(() => done(new Error('Audio inspection timed out.')), 15000);
         a.preload = 'metadata';
         a.src = url;
     });

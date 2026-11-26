@@ -26,10 +26,10 @@ Add real screenshots after passing acceptance tests; these paths are placeholder
 
 ## Setup (Windows/macOS/Linux)
 
-Requirements: Node.js 22+ and npm, a modern browser, a few legal MP3 files (one with embedded cover art). No API keys.
+Requirements: Node.js 22.12+ on the 22.x line, 24.x, or 26+, and npm, a modern browser, a few legal MP3 files (one with embedded cover art). No API keys.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -42,7 +42,9 @@ npm run build
 npm run preview
 ```
 
-`npm run check` runs lint, Vitest and production build. `npm run format` formats all source. Commit the generated `package-lock.json` after installing; subsequent installs should use `npm ci`. The supplied source has no lockfile because its creation environment could not contact npm.
+`npm run check` runs lint, Vitest and production build. `npm run format` formats all source. Use the supplied `package-lock.json` with `npm ci` for reproducible installs; intentional dependency updates use `npm install` and update the lockfile.
+
+Security maintenance: React Router 7.18.7+ and Vitest 5.1.2+ replace the vulnerable initial versions. A scoped npm override pins Workbox's `glob` dependency to 14.0.6 because Workbox 7.4.1 still requests the affected 11.x line. This replacement was verified by building the service worker and injecting its precache manifest. Re-evaluate the override when updating Workbox.
 
 ## Architecture
 
@@ -118,7 +120,7 @@ Artwork: embedded art is converted to at most 640px and stored locally. A contro
 
 1. Push this folder to your own GitHub repository (do not commit real music files).
 2. On Vercel, select Add New → Project and import the repository. Framework preset: Vite. Root directory: folder containing `package.json`.
-3. Install: npm install (or npm ci after committing the lockfile). Build: `npm run build`. Output: `dist`. Node: 22.x.
+3. Install: npm ci. Build: `npm run build`. Output: `dist`. Node: 22.x (22.12 or newer).
 4. Deploy. The included `vercel.json` provides an SPA rewrite to `index.html`; Vercel serves existing build files before the fallback rewrite. No API routes or environment variables required.
 5. Open the HTTPS deployment, then wait for **Offline ready**. If you later deploy a new version, the update banner appears; pause playback and choose Update.
 
@@ -168,8 +170,9 @@ The automated tests in `tests/queue.test.ts` cover pure queue and time-formattin
 - No sync, subscription, streaming, online search, DRM bypass, or full audio ZIP backup. No license rights are transferred by importing audio.
 - If import fails due to quota, back up original files and free origin/device storage. Clearing this site's data deletes the library; do not use it as a casual troubleshooting step.
 - If an updated service worker is waiting, pause and click Update. If a preview has an old cached shell, test with a clean browser profile rather than deleting real data.
+- The selected desktop navigation item in the light theme has a known contrast issue (4.28:1 versus the required 4.5:1); this remains pending correction.
 - If `npm install` cannot reach the registry, check network/proxy configuration. A dependency version change may require adjusting code; use the supplied `npm run check` and acceptance steps before deployment.
 
 ## Verification status of this delivery
 
-The source was generated in an environment without npm registry connectivity. The full dependency install, React/Vite production build, ESLint/Vitest execution and browser/PWA acceptance steps could not be performed there. See the separate verification report included with the deliverable for checks that were actually executed. Do not treat this as an already production-certified deployment.
+The initial source was generated without npm registry connectivity. The subsequent Windows verification completed dependency installation, ESLint, all seven Vitest tests, full TypeScript checking and the Vite/PWA production build. The dependency security audit reported zero known vulnerabilities on November 26, 2026. An isolated Edge browser audit also verified import, playback, playlists, backups and offline reopening. Accessibility checks identified the light-theme navigation contrast issue noted above. Actual OS-level PWA installation, real mobile devices and hardware media controls remain untested; see `VERIFICATION.md` for the actual checks and limits.
